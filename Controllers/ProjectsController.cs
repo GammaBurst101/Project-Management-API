@@ -23,7 +23,27 @@ public class ProjectsController : ControllerBase
         {
             return NotFound();
         }
+        return Ok(p);
+    }
+
+    [HttpPost]
+    public IActionResult Post([FromServices]ProjectService projectService, Project project)
+    {
+        projectService.Add(project);
+        return Created();
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult Delete(ProjectService projectService, int ID)
+    {
+        projectService.Remove(ID);
         return Ok();
     }
 
+    [HttpPut("{id}")]
+    public IActionResult Put(ProjectService projectService, int ID, Project project)
+    {
+        projectService.Replace(ID, project);
+        return Ok();
+    }
 }
