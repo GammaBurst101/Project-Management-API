@@ -29,21 +29,37 @@ public class ProjectsController : ControllerBase
     [HttpPost]
     public IActionResult Post([FromServices]ProjectService projectService, Project project)
     {
-        projectService.Add(project);
-        return Created();
+        int ret = projectService.Add(project);
+        if(ret == -2)
+            return BadRequest();
+        else if (ret == -1)
+            return Conflict();
+            
+        return CreatedAtAction(nameof(GetById), new {id = project.ID}, project);
     }
 
     [HttpDelete("{id}")]
     public IActionResult Delete(ProjectService projectService, int ID)
     {
-        projectService.Remove(ID);
-        return Ok();
+        int ret = projectService.Remove(ID);
+        if(ret == -1)
+            return NotFound();
+
+        return NoContent();
     }
 
     [HttpPut("{id}")]
     public IActionResult Put(ProjectService projectService, int ID, Project project)
     {
-        projectService.Replace(ID, project);
-        return Ok();
+        if(ID != project.ID)
+            return BadRequest();
+
+        int ret = projectService.Replace(ID, project);
+        if(ret == -1)
+            return NotFound();
+        else if(ret == -2)
+            return BadRequest();
+
+        return NoContent();
     }
 }
